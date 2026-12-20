@@ -7,8 +7,10 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -41,7 +43,21 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", Function.identity()),
+        TO_LOWER("Convert String to Lowercase", String::toLowerCase), //s -> s.toLowerCase()
+        COUNT_CHARS("Count the number of characters", s -> Integer.toString(s.length())),
+        COUNT_LINES("Count the number of lines", s -> Long.toString(s.lines().count())),
+        ORDERED_LIST("Order all words in alphabetical order and list them", s -> 
+            Arrays.stream(s.split(" "))
+                .sorted()
+                .collect(Collectors.joining(" ")) ), //we add " " so the whole String gains back it's whitespaces as it was before
+        HOW_MANY_WORDS("Counts how many instances of a word can be found", s ->
+            Arrays.stream(s.split(" ")) //Stream<String[]>
+            .collect(Collectors.groupingBy(Function.identity(), Collectors.counting())) //keys = identity, so equal names. values = counting.
+            .entrySet().stream() //we created a Map. Now we get the entries (stream of entries), and write all entries in a single String, then we join all strings so it's easily printable
+            .map( kv -> kv.getValue() + " instances of " + kv.getKey()) //stream of Strings.
+            .collect(Collectors.joining("; "))
+        );
 
         private final String commandName;
         private final Function<String, String> fun;
